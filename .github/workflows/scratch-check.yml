@@ -11,3 +11,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - run: sh scripts/check-scratch.sh --tree
       - run: sh scripts/tests/check-scratch.test.sh
+
+  test-secrets:
+    name: 'Test: secrets'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    concurrency:
+      group: ${{ github.workflow }}-secrets-${{ github.event_name }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: APKiwiOrg/ci-workflows/.github/actions/ci-secret-scan@ef95766f1bc1f6978ebf12f72490e6f2bb7e3a81 # ci-workflows main
